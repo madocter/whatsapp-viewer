@@ -7,10 +7,12 @@
 class SQLiteDatabase;
 class WhatsappDatabase;
 class WhatsappMessage;
+class Settings;
 
 class QueryMessagesThread : public ThreadWindows
 {
 private:
+	Settings &settings;
 	WhatsappDatabase &database;
 	SQLiteDatabase &sqLiteDatabase;
 	const std::string &chatId;
@@ -19,7 +21,7 @@ private:
 	WhatsappMessage *findByMessageId(const std::string &messageId);
 
 public:
-	QueryMessagesThread(WhatsappDatabase &database, SQLiteDatabase &sqLiteDatabase, const std::string &chatId, std::vector<WhatsappMessage *> &messages);
+	QueryMessagesThread(Settings &settings, WhatsappDatabase &database, SQLiteDatabase &sqLiteDatabase, const std::string &chatId, std::vector<WhatsappMessage *> &messages);
 	virtual ~QueryMessagesThread();
 
 	virtual void interrupt();
