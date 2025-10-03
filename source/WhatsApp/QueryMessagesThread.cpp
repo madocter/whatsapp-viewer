@@ -6,9 +6,10 @@
 #include "../Exceptions/SQLiteException.h"
 #include "../Libraries/SQLite/SQLiteDatabase.h"
 #include "../Libraries/SQLite/sqlite3.h"
+#include "../Settings.h"
 
-QueryMessagesThread::QueryMessagesThread(WhatsappDatabase& database, SQLiteDatabase& sqLiteDatabase, const std::string& chatId, std::vector<WhatsappMessage*>& messages)
-	: database(database), sqLiteDatabase(sqLiteDatabase), chatId(chatId), messages(messages)
+QueryMessagesThread::QueryMessagesThread(Settings& settings, WhatsappDatabase& database, SQLiteDatabase& sqLiteDatabase, const std::string& chatId, std::vector<WhatsappMessage*>& messages)
+	: settings(settings), database(database), sqLiteDatabase(sqLiteDatabase), chatId(chatId), messages(messages)
 {
 }
 
@@ -47,7 +48,7 @@ void QueryMessagesThread::run()
 		"message_location.latitude, message_location.longitude, message_thumbnail.thumbnail, "
 		"message_quoted_media.thumbnail, "
 		"message_quoted.key_id, message_link._id, "
-		"sender_jid.user AS remote_resource "
+		"sender_jid.raw_string AS remote_resource "
 		"FROM message "
 		"LEFT JOIN message_quoted ON message._id = message_quoted.message_row_id "
 		"LEFT JOIN message_quoted_media ON message_quoted.message_row_id = message_quoted_media.message_row_id "
@@ -62,6 +63,7 @@ void QueryMessagesThread::run()
 		"ORDER BY message.timestamp ASC";
 
 	sqlite3_stmt* res;
+
 	if (sqlite3_prepare_v2(sqLiteDatabase.getHandle(), query, -1, &res, NULL) != SQLITE_OK)
 	{
 		throw SQLiteException("Could not load messages", sqLiteDatabase);
@@ -100,6 +102,7 @@ void QueryMessagesThread::run()
 		std::string quotedMessageId = sqLiteDatabase.readString(res, 17);
 		int linkId = sqlite3_column_int(res, 18);
 		std::string remoteResource = sqLiteDatabase.readString(res, 19);
+		std::string displayName = settings.findDisplayName(remoteResource);
 
 		WhatsappMessage* quotedMessage = NULL;
 		if (!quotedMessageId.empty()) {
@@ -111,7 +114,7 @@ void QueryMessagesThread::run()
 			mediaUrl, mediaMimeType, mediaWhatsappType, mediaSize,
 			mediaName, mediaCaption, mediaDuration,
 			latitude, longitude, thumbImage, thumbImageSize,
-			remoteResource, NULL, 0,
+			displayName, NULL, 0,
 			thumbnailQuoted, thumbnailQuotedSize,
 			quotedMessage, linkId > 0
 		);

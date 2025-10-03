@@ -5,10 +5,12 @@
 
 class WhatsappDatabase;
 class WhatsappMessage;
+class Settings;
 
 class WhatsappChat
 {
 private:
+	Settings& settings;
 	WhatsappDatabase &database;
 
 	std::string displayName;
@@ -24,7 +26,7 @@ private:
 	std::vector<WhatsappMessage *> messages;
 
 public:
-	WhatsappChat(WhatsappDatabase &database, const std::string &displayName, const std::string &key, const std::string &subject, long long creation, long long lastMessage, int messagesSent, int messagesReceived);
+	WhatsappChat(Settings &settings, WhatsappDatabase &database, const std::string &displayName, const std::string &key, const std::string &subject, long long creation, long long lastMessage, int messagesSent, int messagesReceived);
 	~WhatsappChat();
 
 	const std::string& getDisplayName() const;

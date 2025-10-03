@@ -62,7 +62,7 @@ void WhatsappDatabase::getChats(Settings& settings, std::vector<WhatsappChat*>& 
 		int messagesSent = messagesCount(key, 1);     // from_me = 1
 		int messagesReceived = messagesCount(key, 0); // from_me = 0
 
-		WhatsappChat* chat = new WhatsappChat(*this, displayName, key, subject, creation, lastMessage, messagesSent, messagesReceived);
+		WhatsappChat* chat = new WhatsappChat(settings, *this, displayName, key, subject, creation, lastMessage, messagesSent, messagesReceived);
 		chats.push_back(chat);
 	}
 
@@ -108,9 +108,9 @@ int WhatsappDatabase::messagesCount(const std::string& chatId, int fromMe)
 	return count;
 }
 
-void WhatsappDatabase::getMessages(const std::string &chatId, std::vector<WhatsappMessage*> &messages, const volatile bool &running)
+void WhatsappDatabase::getMessages(Settings& settings, const std::string &chatId, std::vector<WhatsappMessage*> &messages, const volatile bool &running)
 {
-	QueryMessagesThread queryMessagesThread(*this, database, chatId, messages);
+	QueryMessagesThread queryMessagesThread(settings, *this, database, chatId, messages);
 	queryMessagesThread.start();
 
 	while (!queryMessagesThread.joinFor(10))

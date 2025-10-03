@@ -2,9 +2,10 @@
 #include "Database.h"
 #include "Message.h"
 #include "../VectorUtils.h"
+#include "../Settings.h"
 
-WhatsappChat::WhatsappChat(WhatsappDatabase &database, const std::string &displayName, const std::string &key, const std::string &subject, long long creation, long long lastMessage, int messagesSent, int messagesReceived)
-	: database(database), displayName(displayName), key(key), subject(subject), creation(creation), lastMessage(lastMessage), messagesSent(messagesSent), messagesReceived(messagesReceived), messagesLoaded(false)
+WhatsappChat::WhatsappChat(Settings &settings, WhatsappDatabase &database, const std::string &displayName, const std::string &key, const std::string &subject, long long creation, long long lastMessage, int messagesSent, int messagesReceived)
+	: settings(settings), database(database), displayName(displayName), key(key), subject(subject), creation(creation), lastMessage(lastMessage), messagesSent(messagesSent), messagesReceived(messagesReceived), messagesLoaded(false)
 {
 }
 
@@ -52,7 +53,7 @@ std::vector<WhatsappMessage *> WhatsappChat::getMessages(const volatile bool &ru
 {
 	if (!messagesLoaded)
 	{
-		database.getMessages(key, messages, running);
+		database.getMessages(settings, key, messages, running);
 
 		if (running)
 		{
